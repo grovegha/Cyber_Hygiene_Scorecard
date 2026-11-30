@@ -8,14 +8,32 @@
 Diagram alur eksekusi **Cyber Hygiene Scorecard** sesuai rancangan proposal:
 
 ```mermaid
-flowchart LR
-    A([Mulai]) --> B[Tampilkan 10 Pertanyaan]
-    B --> C{Validasi Jawaban}
-    C -- Tidak Valid --> B
-    C -- Valid --> D[Hitung Skor Kategori & Akhir]
-    D --> E[Tentukan Kategori Hasil & Saran Prioritas]
-    E --> F[Simpan Laporan TXT & chmod 600]
-    F --> G([Selesai])
+flowchart TD
+    A([Mulai]) --> B[Inisialisasi skor dan kategori]
+    B --> C[Ambil pertanyaan]
+    C --> D[Tampilkan pertanyaan dan pilihan jawaban]
+    D --> E[/Input jawaban pengguna/]
+    E --> F{Jawaban valid?}
+    F -- Tidak --> G[Tampilkan pesan kesalahan]
+    G --> D
+    F -- Ya --> H[Konversi jawaban menjadi poin]
+    H --> I[Tambahkan poin ke total dan kategori]
+    I --> J{Sudah 10 pertanyaan?}
+    J -- Belum --> C
+    J -- Ya --> K[Hitung skor 5 kategori]
+    K --> L[Hitung skor akhir]
+    L --> M[Tentukan klasifikasi]
+    M --> N[Cari kategori dengan skor terendah]
+    N --> O{Apakah ada skor seri?}
+    O -- Ya --> P[Ambil semua kategori dengan skor terendah]
+    O -- Tidak --> Q[Ambil satu kategori terendah]
+    P --> R[Tampilkan rekomendasi prioritas]
+    Q --> R
+    R --> S[Tampilkan hasil scorecard]
+    S --> T{Simpan laporan?}
+    T -- Ya --> U[Simpan laporan TXT dan chmod 600]
+    T -- Tidak --> V([Selesai])
+    U --> V
 ```
 
 *(Silakan diperluas dengan detail perulangan 1–10 pertanyaan pada tahap desain).*
