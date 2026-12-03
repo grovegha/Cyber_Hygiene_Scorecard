@@ -9,16 +9,38 @@
 # pembacaan isi laporan (`cat`) di terminal Linux.
 # ==============================================================================
 
-set -e
+set -euo pipefail
 
 REPORTS_DIR="reports"
 
-echo "=== [1/3] Memastikan direktori '$REPORTS_DIR' tersedia ==="
+echo "=== [1/4] Memastikan direktori '$REPORTS_DIR' tersedia (mkdir -p) ==="
 mkdir -p "$REPORTS_DIR"
 
-echo "=== [2/3] Memeriksa daftar file dan permission di '$REPORTS_DIR' (ls -l) ==="
+echo "=== [2/4] Daftar file dan permission (ls -l) ==="
 ls -l "$REPORTS_DIR"
 
-echo "=== [3/3] Panduan cek isi laporan ==="
-echo "Gunakan perintah: cat $REPORTS_DIR/<nama_file_laporan>.txt"
-echo "Pastikan kolom permission di atas tertulis '-rw-------' (chmod 600)."
+echo "=== [3/4] Verifikasi permission file laporan (harus 600) ==="
+shopt -s nullglob
+files=("$REPORTS_DIR"/scorecard_*.txt)
+if [ ${#files[@]} -eq 0 ]; then
+    echo "Belum ada file laporan. Jalankan: python3 src/main.py"
+    exit 0
+fi
+
+status=0
+for f in "${files[@]}"; do
+    perm=$(stat -c '%a' "$f")
+    if [ "$perm" = "600" ]; then
+        echo "[OK]    $f -> $perm"
+    else
+        echo "[GAGAL] $f -> $perm (seharusnya 600)"
+        status=1
+    fi
+done
+
+echo "=== [4/4] Isi laporan terbaru (cat) ==="
+latest=$(ls -t "${files[@]}" | head -n 1)
+echo "File: $latest"
+cat "$latest"
+
+exit $status
