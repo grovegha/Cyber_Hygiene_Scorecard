@@ -94,11 +94,11 @@ BEGIN CyberHygieneScorecard
         REPEAT:
             INPUT user_answer
 
-            IF user_answer is not a valid option:
+            IF user_answer NOT IN question["options"]:
                 DISPLAY "Pilihan tidak valid. Silakan ulangi."
             END IF
 
-        UNTIL user_answer is a valid option
+        UNTIL user_answer IN question["options"]
 
         points = GET_POINTS(question, user_answer)
 
