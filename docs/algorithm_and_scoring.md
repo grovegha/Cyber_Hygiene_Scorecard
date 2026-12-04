@@ -62,9 +62,6 @@ flowchart TD
 
     AF -- Tidak --> AI
 ```
-
-*(Silakan diperluas dengan detail perulangan 1–10 pertanyaan pada tahap desain).*
-
 ---
 
 ## 2. Pseudocode Program
