@@ -86,7 +86,7 @@ BEGIN CyberHygieneScorecard
 
     WHILE question_number <= max_questions:
 
-        question = QUESTIONS[question_number]
+        question = QUESTIONS[question_number - 1]
 
         DISPLAY question["question"]
         DISPLAY available answer options
