@@ -18,12 +18,17 @@ Aturan Perhitungan sesuai Proposal Mini PBL:
 def calculate_category_scores(category_points: dict) -> dict:
     """Menghitung skor (0-100) untuk masing-masing dari 5 kategori."""
     # TODO (Rizal & Galang): Implementasikan rumus (poin_kategori / 4) * 100
-        scores = {}
-    pass
+    scores = {}
+
+    for category, points in category_points.items():
+        scores[category] = round((points / 4) * 100, 2)
+
+    return scores
+
 def calculate_final_score(total_points: int) -> float:
     """Menghitung skor akhir (0-100) dari total poin maksimum 20."""
     # TODO (Rizal & Galang): Implementasikan rumus (total_points / 20) * 100
-    pass
+    return round((total_points / 20) * 100, 2)
 
 
 def classify_score(final_score: float) -> str:
