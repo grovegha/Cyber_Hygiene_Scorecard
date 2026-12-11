@@ -8,7 +8,7 @@
 ## Tentang Proyek
 **Cyber Hygiene Scorecard** adalah aplikasi interaktif berbasis **Python CLI (Command Line Interface)** yang dijalankan melalui terminal Linux untuk membantu mahasiswa dan pengguna digital pemula mengevaluasi kebiasaan keamanan siber sehari-hari secara mandiri.
 
-Pengguna menjawab **10 pertanyaan kebiasaan digital** yang terbagi ke dalam **5 kategori keamanan**, lalu program menghitung skor keseluruhan maupun skor per aspek, mengklasifikasikan tingkat keamanan, memberikan rekomendasi perbaikan paling prioritas, serta menyimpan laporan ringkasan lokal dengan izin akses terbatas (`chmod 600`) di Linux.
+Pengguna memasukkan kode peserta anonim (`P01`, `P02`, ...) lalu menjawab **10 pertanyaan kebiasaan digital** dari berkas eksternal `skenario.csv` yang terbagi ke dalam **5 kategori keamanan**. Program kemudian menghitung skor keseluruhan maupun skor per aspek, mengklasifikasikan tingkat keamanan, menampilkan **feedback 3-bagian (Hasil, Alasan, dan Saran)**, mencatat rekap otomatis ke log anonim `reports/hasil.csv` (mode *append*) untuk bahan *User Testing* Sprint 2, serta menyimpan laporan ringkasan `.txt` dengan izin akses terbatas (`chmod 600`) di Linux.
 
 > **Prinsip Privasi & Keamanan:**  
 > Aplikasi ini bersifat murni edukatif. Program **tidak pernah** meminta password asli, kode OTP, token, maupun identitas/data pribadi sensitif pengguna.
@@ -19,11 +19,11 @@ Pengguna menjawab **10 pertanyaan kebiasaan digital** yang terbagi ke dalam **5 
 
 | No. | Nama Anggota | NIM | Peran (*Role*) | Fokus Tanggung Jawab |
 | :-: | :--- | :---: | :--- | :--- |
-| 1 | **Wahyu Iqbal Apriliansyah** | `4332611019` | *Testing & Documentation* | Pengujian 6 skenario teknis, uji coba >=10 pengguna, & dokumentasi |
-| 2 | **Galang Rovegha Putera** | `4332611004` | *Python Application Developer* | Membangun program utama Python CLI, validasi input, & integrasi modul |
-| 3 | **Firembulan Nurhaniza** | `4332611024` | *Security Research & Assessment* | Menyusun 10 pertanyaan di 5 kategori, bobot jawaban, & teks rekomendasi |
-| 4 | **Rizal Oky Alghifari** | `4332611027` | *System & Algorithm Designer* | Merancang flowchart, pseudocode, & logika perhitungan/klasifikasi skor |
-| 5 | **Ryamizard Novriyanto** | `4332611008` | *Linux Integration* | Manajemen direktori `reports/`, penyimpanan laporan, & permission Linux (`chmod 600`) |
+| 1 | **Wahyu Iqbal Apriliansyah** | `4332611019` | *Testing & Documentation* | Unit test `tests/test_scorecard.py`, pengujian 6 skenario, & uji >=10 pengguna |
+| 2 | **Galang Rovegha Putera** | `4332611004` | *Python Application Developer* | Integrator `src/main.py` (menu `while True`, validasi `P01` & `A/B/C`, feedback 3-bagian, integrasi CSV/log) |
+| 3 | **Firembulan Nurhaniza** | `4332611024` | *Security Research & Assessment* | Menyusun 10 skenario dummy di `skenario.csv`, bobot poin, & `RECOMMENDATIONS` |
+| 4 | **Rizal Oky Alghifari** | `4332611027` | *System & Algorithm Designer* | Merancang flowchart, pseudocode, & fungsi algoritma di `src/scoring.py` |
+| 5 | **Ryamizard Novriyanto** | `4332611008` | *Linux Integration* | Penyimpanan laporan `reports/` (`hasil.csv` & `.txt`) serta permission Linux (`chmod 600`) |
 
 ---
 
@@ -67,17 +67,19 @@ Cyber_Hygiene_Scorecard/
 │   ├── security_assessment_design.md # Riset 5 kategori, kuesioner, & saran (Firembulan)
 │   ├── linux_integration_proof.md  # Panduan & bukti eksekusi di Linux (Ryamizard)
 │   └── testing_and_feedback.md     # Hasil uji 6 skenario & feedback >=10 user (Wahyu)
-├── reports/                        # Direktori output laporan TXT lokal (di-ignore dari Git)
+├── reports/                        # Direktori output log anonim hasil.csv & laporan TXT (di-ignore dari Git)
 ├── scripts/
 │   └── verify_linux.sh             # Script bantu cek direktori & permission di Linux (Ryamizard)
 ├── src/                            # Kode sumber aplikasi Python CLI
 │   ├── __init__.py
-│   ├── main.py                     # Entry point aplikasi & interaksi CLI (Galang)
-│   ├── questions_data.py           # Bank 10 pertanyaan & daftar rekomendasi (Firembulan)
-│   ├── scoring.py                  # Fungsi kalkulasi skor & penentuan kategori (Rizal & Galang)
-│   └── report_linux.py             # Penyimpanan file TXT & pengaturan chmod 600 (Ryamizard & Galang)
+│   ├── main.py                     # Entry point CLI, menu while True, validasi input, & feedback (Galang)
+│   ├── questions_data.py           # Pembaca skenario.csv (csv.DictReader) & daftar rekomendasi (Firembulan & Galang)
+│   ├── scoring.py                  # Fungsi kalkulasi skor, klasifikasi, & deteksi seri (Rizal & Galang)
+│   └── report_linux.py             # Pencatatan reports/hasil.csv & laporan TXT chmod 600 (Ryamizard & Galang)
 ├── tests/                          # Skenario pengujian teknis aplikasi (Wahyu)
-│   └── README.md
+│   ├── README.md
+│   └── test_scorecard.py
+├── skenario.csv                    # Berkas data 10 skenario dummy (dibaca saat runtime)
 ├── .gitattributes
 ├── .gitignore
 ├── CONTRIBUTING.md                 # Panduan cara kerja bareng di GitHub untuk anggota tim
@@ -98,10 +100,12 @@ cd Cyber_Hygiene_Scorecard
 # 2. Jalankan aplikasi Cyber Hygiene Scorecard
 python3 src/main.py
 
-# 3. Periksa file laporan dan permission-nya di Linux (harus -rw------- / 600)
+# 3. Periksa log anonim CSV & file laporan TXT beserta permission-nya di Linux (-rw------- / 600)
 ls -l reports/
+cat reports/hasil.csv
+wc -l reports/hasil.csv
 
-# 4. Baca isi laporan hasil penilaian
+# 4. Baca isi laporan TXT lengkap hasil penilaian
 cat reports/<nama_file_laporan>.txt
 ```
 
