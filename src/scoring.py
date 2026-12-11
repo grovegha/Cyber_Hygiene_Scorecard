@@ -34,10 +34,26 @@ def calculate_final_score(total_points: int) -> float:
 def classify_score(final_score: float) -> str:
     """Mengembalikan label 'Baik', 'Cukup', atau 'Perlu Ditingkatkan'."""
     # TODO (Rizal & Galang): Implementasikan percabangan kategori hasil
-    pass
+    if final_score >= 80:
+        return "Baik"
+    elif final_score >=60:
+        return "Cukup"
+    else:
+        return "Perlu Ditingkatkan"
 
 
 def get_lowest_categories(category_scores: dict) -> list:
     """Mengembalikan daftar kategori dengan skor terendah (mendukung kondisi seri)."""
     # TODO (Rizal & Galang): Cari nilai minimum dan kumpulkan semua kategori yang bernilai minimum
-    pass
+    if not category_scores:
+        return []
+
+    min_score = min(category_scores.values())
+
+    lowest_list = [
+        category
+        for category, score in category_scores.items()
+        if score == min_score
+    ]
+
+    return lowest_list
