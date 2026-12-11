@@ -66,7 +66,7 @@ def display_banner() -> None:
     """Menampilkan header pembuka aplikasi beserta jaminan privasi pengguna."""
     print(LINE_DOUBLE)
     print("                  CYBER HYGIENE SCORECARD (CLI)")
-    print("         Kelompok 04 (WARRGA BULAN) - RKS Polibatam 2026")
+    print("         Kelompok 01 (WARRGA BULAN) - RKS Polibatam 2026")
     print(LINE_DOUBLE)
     print("Evaluasi mandiri kebiasaan keamanan digital harian Anda melalui")
     print("skenario singkat pada 5 kategori keamanan siber.")

@@ -1,6 +1,6 @@
 # Cyber Hygiene Scorecard
 > **Mini PBL — Build Cybersecurity for Humans**  
-> **Kelompok:** WARRGA BULAN | **Kelas:** Malam 1A  
+> **Kelompok:** K01 (WARRGA BULAN) | **Kelas:** 1A Malam  
 > **Program Studi:** Rekayasa Keamanan Siber — Politeknik Negeri Batam (2026)
 
 ---
