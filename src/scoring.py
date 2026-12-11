@@ -56,4 +56,4 @@ def get_lowest_categories(category_scores: dict) -> list:
         if score == min_score
     ]
 
-return lowest_list
+    return lowest_list
