@@ -36,4 +36,11 @@
 ---
 
 ## 3. Evaluasi & Rencana Perbaikan
-* *(TODO Wahyu: Rangkum temuan dari pengujian teknis dan masukan responden di sini).*
+
+### Temuan pengujian teknis
+* Unit test: 16 tes lulus.
+* Jika kolom poin di `skenario.csv` bukan angka, program berhenti dengan `ValueError`.
+  Rencana perbaikan: tangani `ValueError` di `load_scenarios_from_csv` dan tampilkan pesan error.
+
+### Temuan dari responden
+* *(Diisi setelah user testing).*
