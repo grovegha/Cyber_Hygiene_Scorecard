@@ -1,16 +1,16 @@
 import csv
-from collections import counter
+from collections import Counter
 from pathlib import Path
 from statistics import mean
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_LOG = ROOT_DIR / "reports" / "hasil_uji.csv"
+DEFAULT_LOG = ROOT_DIR / "reports" / "hasil.csv"
 
 def analyze_results(csv_path=DEFAULT_LOG):
     """Menganalisis jumlah peserta, rata-rata skor, dan area terlemah."""
 
     valid_scores = []
-    weakest_counter = counter()
+    weakest_counter = Counter()
 
     try:
         with open(csv_path, "r", encoding="utf-8", newline="") as file:
@@ -21,7 +21,7 @@ def analyze_results(csv_path=DEFAULT_LOG):
                 if len(row) !=4:
                     continue
 
-                participant, raw_score, clqssification, weakest = row
+                participant, raw_score, classification, weakest = row
 
                 try:
                     score = float(raw_score)
@@ -38,7 +38,7 @@ def analyze_results(csv_path=DEFAULT_LOG):
                 valid_scores.append(score)
 
                 if weakest.strip() and weakest.strip() != "-":
-                    for category in weakest.split(","):
+                    for category in weakest.split(";"):
                         category = category.strip()
                         if category:
                             weakest_counter[category] += 1
