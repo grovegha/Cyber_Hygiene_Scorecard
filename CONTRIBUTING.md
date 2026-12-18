@@ -1,4 +1,4 @@
-# 🤝 Panduan Kolaborasi Tim WARRGA BULAN (`CONTRIBUTING.md`)
+# Panduan Kolaborasi Tim WARRGA BULAN (`CONTRIBUTING.md`)
 
 Halo tim **WARRGA BULAN**! Dokumen ini dibuat supaya kita berlima bisa ngerjain **Cyber Hygiene Scorecard** bareng-bareng di GitHub dengan rapi, nggak saling menimpa kerjaan teman lain, dan kontribusi (*commit*) tiap anggota tercatat jelas saat dinilai dosen.
 
