@@ -38,46 +38,111 @@ def load_scenarios_from_csv(
     silent: bool = False,
 ) -> list[dict]:
     """
-    Membaca daftar skenario pertanyaan dari berkas CSV eksternal (`skenario.csv`).
-    Mengembalikan list kosong tanpa menghentikan program apabila berkas tidak ditemukan.
+    Membaca skenario dari CSV.
+    Baris yang rusak akan dilewati dengan peringatan.
     """
+
     target_path = Path(csv_path)
     if not target_path.is_absolute():
         target_path = _REPO_ROOT / target_path
 
+    required_columns = [
+        "id",
+        "category",
+        "question",
+        "opt_a_text",
+        "opt_a_points",
+        "opt_b_text",
+        "opt_b_points",
+        "opt_c_text",
+        "opt_c_points",
+    ]
+
     try:
-        with open(target_path, mode="r", encoding="utf-8", newline="") as csv_file:
-            rows = list(csv.DictReader(csv_file))
+        with open(
+            target_path,
+            mode="r",
+            encoding="utf-8",
+            newline=""
+        ) as csv_file:
+            reader = csv.DictReader(csv_file)
+
+            if not reader.fieldnames or not all(
+                column in reader.fieldnames
+                for column in required_columns
+            ):
+                if not silent:
+                    print("[ERROR] Format kolom CSV tidak sesuai.")
+                return []
+
+            rows = list(reader)
+
     except FileNotFoundError:
         if not silent:
             print(f"[ERROR] Berkas skenario tidak ditemukan: {target_path}")
         return []
 
+    except (OSError, UnicodeError, csv.Error) as error:
+        if not silent:
+            print(f"[ERROR] Gagal membaca berkas CSV: {error}")
+        return []
+
     scenarios: list[dict] = []
-    for index, row in enumerate(rows, start=1):
-        raw_id = str(row.get("id", index)).strip()
-        question_id: int | str = int(raw_id) if raw_id.isdigit() else raw_id
-        scenarios.append(
-            {
+
+    for index, row in enumerate(rows, start=2):
+        try:
+            if None in row or any(
+                column not in row or row[column] is None
+                for column in required_columns
+            ):
+                raise ValueError("Kolom CSV kurang atau tidak lengkap")
+
+            points = {}
+            for option, column in [
+                ("A", "opt_a_points"),
+                ("B", "opt_b_points"),
+                ("C", "opt_c_points"),
+            ]:
+                value = row[column].strip()
+
+                if not value:
+                    raise ValueError(f"Poin pilihan {option} kosong")
+
+                points[option] = int(value)
+
+            raw_id = str(row.get("id", index - 1)).strip()
+            question_id = (
+                int(raw_id) if raw_id.isdigit()
+                else raw_id or index - 1
+            )
+
+            scenarios.append({
                 "id": question_id,
-                "category": str(row.get("category", "Lainnya")).strip(),
-                "question": str(row.get("question", "")).strip(),
+                "category": str(row["category"]).strip(),
+                "question": str(row["question"]).strip(),
                 "options": {
                     "A": {
-                        "text": str(row.get("opt_a_text", "")).strip(),
-                        "points": int(row.get("opt_a_points", 2)),
+                        "text": str(row["opt_a_text"]).strip(),
+                        "points": points["A"],
                     },
                     "B": {
-                        "text": str(row.get("opt_b_text", "")).strip(),
-                        "points": int(row.get("opt_b_points", 1)),
+                        "text": str(row["opt_b_text"]).strip(),
+                        "points": points["B"],
                     },
                     "C": {
-                        "text": str(row.get("opt_c_text", "")).strip(),
-                        "points": int(row.get("opt_c_points", 0)),
+                        "text": str(row["opt_c_text"]).strip(),
+                        "points": points["C"],
                     },
                 },
-            }
-        )
+            })
+
+        except (ValueError, TypeError, AttributeError) as error:
+            if not silent:
+                print(
+                    f"[WARNING] Baris CSV {index} dilewati: {error}"
+                )
+            continue
+
     return scenarios
 
 
